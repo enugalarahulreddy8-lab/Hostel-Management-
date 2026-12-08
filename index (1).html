@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hostel Management</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Owner login -->
+<div class="center" id="loginView" hidden>
+  <main class="shell">
+    <aside class="tag"><div class="fob"><b>Owner</b><span>Hostel management</span></div><p>Sign in with the username and password given to you by the administrator.</p></aside>
+    <form class="pad" id="loginForm" novalidate>
+      <h1>Owner sign in</h1><p class="sub">Use the credentials we sent you.</p>
+      <div class="field"><label for="u">Email</label><input id="u" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password"><button type="button" class="show" id="toggle" aria-label="Show password">Show</button></div></div>
+      <p class="msg err" id="lerr" role="alert"></p>
+      <button class="btn" id="lbtn" style="width:100%" type="submit">Sign in</button>
+    </form>
+  </main>
+</div>
+
+<!-- First-time setup -->
+<div class="center" id="setupView" hidden>
+  <main class="shell one">
+    <form class="pad" id="setupForm" novalidate>
+      <h1 id="setupTitle">Set up your hostel</h1><p class="sub" id="setupSub">You do this once, the first time you sign in. Next time you go straight to the dashboard.</p>
+      <div class="field"><label for="c_name">Hostel name</label><input id="c_name" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field"><label for="c_floors">Number of floors (First floor and up)</label><select id="c_floors"></select></div>
+        <div class="field"><label for="c_rooms">Total number of rooms</label><input id="c_rooms" type="number" inputmode="numeric" min="1" max="200" value="24"></div>
+      </div>
+      <div class="field"><label style="margin-bottom:10px">Extra floors (tick to include)</label><label style="display:flex;align-items:center;gap:10px;font-weight:400;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="c_ground"> Ground floor</label><label style="display:flex;align-items:center;gap:10px;font-weight:400;margin:0;cursor:pointer"><input type="checkbox" id="c_penthouse"> Penthouse</label></div>
+      <div class="field"><label>Rooms on each floor</label><div id="floorList"></div></div>
+      <div class="field"><label for="c_beds">Beds in each room</label><select id="c_beds"></select></div>
+      <div class="field"><label for="c_fee">Hostel fee per member (₹)</label><input id="c_fee" type="number" inputmode="numeric" min="0" value="5000"></div>
+      <p class="msg" id="cmsg" role="alert"></p>
+      <button class="btn" style="width:100%" type="submit">Save and open dashboard</button>
+      <button class="btn ghost" id="cancelEdit" type="button" style="width:100%;margin-top:10px" hidden>Cancel</button>
+    </form>
+  </main>
+</div>
+
+<!-- Dashboard -->
+<div id="dashView" hidden>
+  <header class="top">
+    <button class="prof" id="profBtn" aria-label="Open profile"><span class="av" id="av">P</span><span class="n" id="pname">Profile</span></button>
+    <h2 id="hname"></h2>
+    <button class="btn ghost" id="editBtn" type="button">Edit floors and rooms</button>
+  </header>
+  <section class="bar2" id="statBar" aria-label="Hostel summary"></section>
+  <main class="wrap" id="homeView">
+    <div class="stats" id="stats"></div>
+    <div id="floors"></div>
+    <div hidden>
+      <h3 class="sec">Student submissions</h3>
+      <p class="msg" id="smsg">Loading…</p>
+      <div id="slist"></div>
+    </div>
+  </main>
+  <main class="wrap" id="membersView" hidden>
+    <button class="btn ghost" id="mback" type="button">Back to dashboard</button>
+    <h1 id="mtitle" style="margin-top:18px">All members</h1>
+    <p class="sub" id="msub"></p>
+    <div id="mlist"></div>
+  </main>
+  <dialog id="adlg">
+    <h1 id="atitle" style="font-size:22px">Add member</h1>
+    <input id="asearch" type="search" placeholder="Search by name or phone" aria-label="Search members" autocomplete="off" style="margin-top:16px">
+    <div id="alist" style="text-align:left;margin:12px 0 16px;max-height:50vh;overflow:auto"></div>
+    <div class="row"><button class="btn ghost" id="aclose" type="button">Cancel</button></div>
+  </dialog>
+  <dialog id="bdlg">
+    <h1 id="btitle" style="font-size:22px">Bed</h1>
+    <div class="stu" id="bbody" style="margin-top:14px"></div>
+    <div class="row"><button class="btn" id="bclose">Close</button></div>
+  </dialog>
+  <dialog id="rdlg">
+    <h1 id="rtitle" style="font-size:22px">Room</h1>
+    <p class="sub" id="rsub" style="margin-bottom:16px"></p>
+    <div class="row" style="margin:0 0 6px;justify-content:flex-start"><button class="btn ghost" id="addBed" type="button">Add bed</button><button class="btn ghost" id="remBed" type="button">Remove bed</button></div>
+    <p class="msg" id="rmsg" role="status" style="margin:0 0 14px"></p>
+    <div id="rlist"></div>
+    <div class="row"><button class="btn" id="rclose">Close</button></div>
+  </dialog>
+  <dialog id="dlg">
+    <div style="margin-bottom:18px"><div class="av" id="bigAv" role="button" tabindex="0" aria-label="Profile photo, click for options" title="Click for photo options" style="width:76px;height:76px;font-size:30px;margin:0 auto 10px;cursor:pointer;background-color:var(--brand);color:var(--brand-ink)">P</div><input type="file" id="photoIn" accept="image/*" hidden><div class="row" id="photoMenu" style="margin:0 0 10px" hidden><button class="btn ghost" id="photoBtn" type="button">Change photo</button><button class="btn ghost" id="photoDel" type="button" hidden>Remove photo</button></div><div style="display:flex;align-items:center;justify-content:center;gap:8px"><span id="oname" style="font-size:18px;font-weight:800">Owner</span><input id="onameIn" maxlength="40" aria-label="Your name" style="max-width:180px;text-align:center" hidden><button id="onameEdit" type="button" aria-label="Edit name" title="Edit name" style="background:none;border:0;cursor:pointer;color:var(--muted);font-size:17px;padding:4px">✎</button></div></div>
+    <h1 style="font-size:22px">Student form</h1>
+    <p class="sub" style="margin:0">Students scan this code to open the form and enter their details.</p>
+    <div class="qr" id="qr"></div>
+    <div class="field" style="text-align:left"><label for="lnk">Student link</label><input id="lnk" spellcheck="false"></div>
+    <div class="row"><button class="btn ghost" id="copy">Copy link</button><button class="btn ghost" id="resetSetup">Start setup again</button><button class="btn ghost" id="logout">Sign out</button><button class="btn" id="close">Close</button></div>
+  </dialog>
+</div>
+
+<!-- Student form -->
+<div class="center" id="stuView" hidden>
+  <main class="shell one">
+    <form class="pad" id="stuForm" novalidate>
+      <h1 id="shname">Hostel registration</h1><p class="sub">Every field is required. The hostel owner will receive your details when you submit.</p>
+      <div class="grid2">
+        <div class="field"><label for="s_name">Full name</label><input id="s_name" autocomplete="name"></div>
+        <div class="field"><label for="s_phone">Phone number</label><input id="s_phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel"></div>
+        <div class="field" style="grid-column:1/-1"><label for="s_email">Email</label><input id="s_email" type="email" autocomplete="email"></div>
+        <div class="field" style="grid-column:1/-1"><label for="s_gphone">Parent phone</label><input id="s_gphone" type="tel" inputmode="numeric" maxlength="10"></div>
+      </div>
+      <div class="field"><label for="s_addr">Home address</label><textarea id="s_addr" rows="2"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label for="s_join">Join date</label><input id="s_join" type="date"></div>
+        <div class="field"><label for="s_total">Total fees to be paid (₹)</label><input id="s_total" type="number" inputmode="numeric" min="0"></div>
+        <div class="field"><label for="s_adv">Advance payment (₹)</label><input id="s_adv" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="field"><label for="s_next">Next payment date</label><input id="s_next" readonly placeholder="Pick a join date"></div>
+      </div>
+      <p class="sub" id="s_bal" style="margin:-6px 0 14px"></p>
+      <p class="msg" id="smsg2" role="alert"></p>
+      <button class="btn" id="sbtn" style="width:100%" type="submit">Submit details</button>
+    </form>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
